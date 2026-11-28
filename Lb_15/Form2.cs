@@ -14,6 +14,7 @@
         public Form2()
         {
             InitializeComponent();
+            UiTheme.Theme.Apply(this);
             AcceptButton = button1;
             CancelButton = button2;
             Password.UseSystemPasswordChar = true;

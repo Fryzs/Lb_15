@@ -8,6 +8,7 @@
         public Form3()
         {
             InitializeComponent();
+            UiTheme.Theme.Apply(this);
             Text = "Users";
         }
 
