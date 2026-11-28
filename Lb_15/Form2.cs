@@ -1,79 +1,57 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
-
-namespace Lb_15
+﻿namespace Lb_15
 {
+    /// <summary>Вхід у систему за списком користувачів з User.TXT.</summary>
     public partial class Form2 : Form
     {
+        private List<User> users = new();
 
-        //Лист всіх юзерів
-        List<User> users = new List<User>();
-
+        /// <summary>Рівень доступу користувача, що увійшов (-1 — вхід не виконано).</summary>
         public int userRoleId = -1;
-        public int UserCounting = 0;
-        public struct User
-        {
-            public string Login;
-            public string Password;
-            public int Access;
 
-            public User(string login, string password, int access)
-            {
-                Login = login;
-                Password = password;
-                Access = access;
-            }
+        /// <summary>Користувач, що увійшов, або null.</summary>
+        public User? LoggedInUser { get; private set; }
 
-        }
         public Form2()
         {
             InitializeComponent();
-        }
-
-        private void label1_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void button1_Click(object sender, EventArgs e)
-        {
-            //Перевірка 
-            foreach (var user in users)
-            {
-                if (user.Login == Login.Text && user.Password == Password.Text)
-                {
-                    userRoleId = user.Access;
-                    break; 
-                }else MessageBox.Show("Wrong login or password");
-            }
-
-
+            AcceptButton = button1;
+            CancelButton = button2;
+            Password.UseSystemPasswordChar = true;
         }
 
         private void Form2_Load(object sender, EventArgs e)
         {
-            string[] UserTXT = File.ReadAllLines("User.TXT");
-
-            for (int i = 0; i < UserTXT.Length; i++)
+            try
             {
-                if (UserTXT[i] == "/")
-                {
-                    i++;
-                    users.Add(new User(UserTXT[i], UserTXT[i + 1], int.Parse(UserTXT[i + 2])));
-                    i += 4;
-                    UserCounting++;
-
-                }
-
+                users = UserStore.Load();
             }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                MessageBox.Show(this, $"Не вдалося прочитати {UserStore.FileName}:\n{ex.Message}", "Помилка",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
+            if (users.Count == 0)
+                MessageBox.Show(this, $"Список користувачів порожній: файл {UserStore.FileName} не знайдено поруч із програмою.",
+                    "Login", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            // Раніше "Wrong login or password" показувалося для кожного
+            // невідповідного користувача, а форма завжди закривалася як OK.
+            var user = users.FirstOrDefault(u => u.Login == Login.Text && u.Password == Password.Text);
+            if (user == null)
+            {
+                MessageBox.Show(this, "Wrong login or password", "Login", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                DialogResult = DialogResult.None; // лишаємо вікно відкритим для повторної спроби
+                Password.SelectAll();
+                Password.Focus();
+                return;
+            }
+
+            LoggedInUser = user;
+            userRoleId = user.Access;
         }
     }
 }

@@ -58,7 +58,6 @@
             label1.Size = new Size(37, 15);
             label1.TabIndex = 2;
             label1.Text = "Login";
-            label1.Click += label1_Click;
             // 
             // label2
             // 

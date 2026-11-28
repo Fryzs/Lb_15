@@ -1,132 +1,79 @@
-using System.Windows.Forms;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
-
-namespace Lb_15
+﻿namespace Lb_15
 {
     public partial class Form1 : Form
     {
-
+        public int rowSelectedIndex = -1; // вибраний рядок таблиці
 
         public Form1()
         {
             InitializeComponent();
+            Text = "Lb_15";
         }
-        public int rowSelectedIndex; //Index row selected
 
-        private void Form1_Load(object sender, EventArgs e)
+        private bool HasSelectedRow =>
+            rowSelectedIndex >= 0 && rowSelectedIndex < dataGridView1.Rows.Count
+            && !dataGridView1.Rows[rowSelectedIndex].IsNewRow;
+
+        private void FillRow(DataGridViewRow row)
         {
-
+            row.Cells[0].Value = comboBox1.Text;
+            row.Cells[1].Value = textBox1.Text;
+            row.Cells[2].Value = textBox2.Text;
+            row.Cells[3].Value = textBox3.Text; // раніше сюди теж писався textBox2
         }
 
+        // Login
         private void button1_Click(object sender, EventArgs e)
         {
-            Form2 Login = new Form2();
-            if (Login.ShowDialog() == DialogResult.OK)
-            {
-                switch (Login.userRoleId)
-                {
-                    //admin
-                    case 5:
-
-                        break;
-                    //user
-                    case 4:
-
-                        break;
-
-                }
-            }
-
+            using var login = new Form2();
+            if (login.ShowDialog(this) == DialogResult.OK && login.LoggedInUser is { } user)
+                Text = $"Lb_15 — {user.Login} ({user.RoleName})";
         }
 
-        private void button1_Click_1(object sender, EventArgs e)//Add row in dataGridView1
+        // Add row
+        private void button1_Click_1(object sender, EventArgs e)
         {
-
             int rowIndex = dataGridView1.Rows.Add();
-
-            dataGridView1.Rows[rowIndex].Cells[0].Value = comboBox1.Text;
-            dataGridView1.Rows[rowIndex].Cells[1].Value = textBox1.Text;
-            dataGridView1.Rows[rowIndex].Cells[2].Value = textBox2.Text;
-            dataGridView1.Rows[rowIndex].Cells[3].Value = textBox2.Text;
+            FillRow(dataGridView1.Rows[rowIndex]);
         }
 
-        private void button2_Click(object sender, EventArgs e)    //Deletr row in dataGridView1
+        // Delete row
+        private void button2_Click(object sender, EventArgs e)
         {
-            if (dataGridView1.RowCount > 0 && !dataGridView1.Rows[dataGridView1.Rows.Count - 1].IsNewRow)
-                dataGridView1.Rows.RemoveAt(rowSelectedIndex);
+            if (!HasSelectedRow) return;
+            dataGridView1.Rows.RemoveAt(rowSelectedIndex);
+            rowSelectedIndex = -1;
         }
 
+        // Edit row
         private void button3_Click(object sender, EventArgs e)
         {
-            dataGridView1.Rows[rowSelectedIndex].Cells[0].Value = comboBox1.Text;
-            dataGridView1.Rows[rowSelectedIndex].Cells[1].Value = textBox1.Text;
-            dataGridView1.Rows[rowSelectedIndex].Cells[2].Value = textBox2.Text;
-            dataGridView1.Rows[rowSelectedIndex].Cells[3].Value = textBox2.Text;
-        }
-
-        private void menuStrip1_ItemClicked(object sender, ToolStripItemClickedEventArgs e)
-        {
-
+            if (HasSelectedRow)
+                FillRow(dataGridView1.Rows[rowSelectedIndex]);
         }
 
         private void dataGridView1_CellClick(object sender, DataGridViewCellEventArgs e)
         {
+            if (e.RowIndex < 0) return;
             rowSelectedIndex = e.RowIndex;
-            if (rowSelectedIndex >= 0)
-            {
 
-
-                if (dataGridView1.Rows[rowSelectedIndex].Cells[0].Value != null)
-                    comboBox1.Text = dataGridView1.Rows[rowSelectedIndex].Cells[0].Value.ToString();
-
-                if (dataGridView1.Rows[rowSelectedIndex].Cells[1].Value != null)
-                    textBox1.Text = dataGridView1.Rows[rowSelectedIndex].Cells[1].Value.ToString();
-
-                if (dataGridView1.Rows[rowSelectedIndex].Cells[2].Value != null)
-                    textBox2.Text = dataGridView1.Rows[rowSelectedIndex].Cells[2].Value.ToString();
-
-                if (dataGridView1.Rows[rowSelectedIndex].Cells[3].Value != null)
-                    textBox3.Text = dataGridView1.Rows[rowSelectedIndex].Cells[3].Value.ToString();
-            }
+            var row = dataGridView1.Rows[rowSelectedIndex];
+            if (row.Cells[0].Value != null) comboBox1.Text = row.Cells[0].Value.ToString();
+            if (row.Cells[1].Value != null) textBox1.Text = row.Cells[1].Value.ToString();
+            if (row.Cells[2].Value != null) textBox2.Text = row.Cells[2].Value.ToString();
+            if (row.Cells[3].Value != null) textBox3.Text = row.Cells[3].Value.ToString();
         }
 
-        private void addToolStripMenuItem_Click(object sender, EventArgs e)
+        private void OpenUserManagement()
         {
-            Form3 UserEdit = new Form3();
-            if (UserEdit.ShowDialog() == DialogResult.OK)
-            {
-                switch (rowSelectedIndex)
-                {
-                    //admin
-                    case 5:
-
-                        break;
-                    //user
-                    case 4:
-
-                        break;
-
-                }
-            }
+            using var userEdit = new Form3();
+            userEdit.ShowDialog(this);
         }
 
-        private void userToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            Form3 UserEdit = new Form3();
-            if (UserEdit.ShowDialog() == DialogResult.OK)
-            {
+        // Меню User
+        private void userToolStripMenuItem_Click(object sender, EventArgs e) => OpenUserManagement();
 
-            }
-        }
-
-        private void button4_Click(object sender, EventArgs e)
-        {
-            Form3 UserEdit = new Form3();
-            if (UserEdit.ShowDialog() == DialogResult.OK)
-            {
-
-            }
-        }
+        // Кнопка керування користувачами
+        private void button4_Click(object sender, EventArgs e) => OpenUserManagement();
     }
 }
-

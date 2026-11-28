@@ -156,7 +156,6 @@
             menuStrip1.Size = new Size(1064, 24);
             menuStrip1.TabIndex = 10;
             menuStrip1.Text = "menuStrip1";
-            menuStrip1.ItemClicked += menuStrip1_ItemClicked;
             // 
             // userToolStripMenuItem
             // 
@@ -194,7 +193,6 @@
             MainMenuStrip = menuStrip1;
             Name = "Form1";
             Text = "Form1";
-            Load += Form1_Load;
             ((System.ComponentModel.ISupportInitialize)dataGridView1).EndInit();
             menuStrip1.ResumeLayout(false);
             menuStrip1.PerformLayout();
