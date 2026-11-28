@@ -8,7 +8,7 @@
         {
             InitializeComponent();
             UiTheme.Theme.Apply(this);
-            Text = "Lb_15";
+            Text = "Записи";
         }
 
         private bool HasSelectedRow =>
@@ -28,7 +28,7 @@
         {
             using var login = new Form2();
             if (login.ShowDialog(this) == DialogResult.OK && login.LoggedInUser is { } user)
-                Text = $"Lb_15 — {user.Login} ({user.RoleName})";
+                Text = $"Записи — {user.Login} ({user.RoleName})";
         }
 
         // Add row
